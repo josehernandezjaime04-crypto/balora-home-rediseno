@@ -1,0 +1,34 @@
+[
+ {
+  "date": "2026-11-28",
+  "prompt": "Rediseño de la web pública de Balora Home, inmobiliaria boutique en Sant Cugat del Vallès",
+  "shape": "Portfolio Grid",
+  "theme": "editorial",
+  "axes": "light/display-condensed/warm",
+  "hero": "poster",
+  "nav": "floating square bar",
+  "footer": "mast",
+  "imagery": "photographs, 3 panel stand-ins and sample frames on listings",
+  "photos": [],
+  "entry": "deal 2/3, draw 4719e9",
+  "fingerprint": "poster hero; filtered 8-4 listing grid; split manifesto; numbered rows; ink band; tabbed rows; contact with map; mast footer",
+  "sections": [
+   "hero",
+   "grid",
+   "split",
+   "steps",
+   "band",
+   "switcher",
+   "contact",
+   "footer"
+  ],
+  "signature": "a house in warm light filling the first screen, free valuation by WhatsApp low left",
+  "waived": [
+   "44c",
+   "49b",
+   "77",
+   "78"
+  ],
+  "mode": "build"
+ }
+]

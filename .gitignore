@@ -55,3 +55,7 @@ next-env.d.ts
 /data/uploads/
 # scripts empaquetados (npm run build:scripts)
 /dist/
+
+# Hallmark: la semilla y las capturas de revisión no se versionan
+/.hallmark/salt
+/.hallmark/shots/

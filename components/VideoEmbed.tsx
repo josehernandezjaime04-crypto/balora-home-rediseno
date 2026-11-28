@@ -33,13 +33,20 @@ function getEmbedSrc(url: string): string | null {
   return null;
 }
 
-function isHttpUrl(url: string): boolean {
+/** Enlace externo admisible: http(s) y nunca a idealista (norma del cliente). */
+function isLinkableUrl(url: string): boolean {
   try {
     const u = new URL(url);
-    return u.protocol === "https:" || u.protocol === "http:";
+    if (u.protocol !== "https:" && u.protocol !== "http:") return false;
+    return !/(^|\.)idealista\.[a-z.]+$/i.test(u.hostname.replace(/\.$/, ""));
   } catch {
     return false;
   }
+}
+
+/** Devuelve null si la dirección no se puede mostrar: así la ficha no pinta el bloque. */
+export function hayVideo(url: string | null | undefined): url is string {
+  return !!url && (getEmbedSrc(url) !== null || isLinkableUrl(url));
 }
 
 export default function VideoEmbed({ url }: { url: string }) {
@@ -47,11 +54,10 @@ export default function VideoEmbed({ url }: { url: string }) {
 
   if (embedSrc) {
     return (
-      <div className="aspect-video w-full overflow-hidden rounded-sm border border-brand-tan/30">
+      <div className="video">
         <iframe
           src={embedSrc}
           title="Vídeo de la propiedad"
-          className="h-full w-full"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
         />
@@ -59,16 +65,11 @@ export default function VideoEmbed({ url }: { url: string }) {
     );
   }
 
-  // TikTok and other platforms without a plain iframe embed: link out instead.
-  if (!isHttpUrl(url)) return null;
+  // TikTok y otras plataformas sin incrustado simple: se enlaza fuera.
+  if (!isLinkableUrl(url)) return null;
   return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="flex items-center justify-center gap-2 rounded-sm border border-brand-tan/30 bg-white/50 px-6 py-8 text-sm uppercase tracking-wider text-brand-brown transition hover:border-brand-gold hover:text-brand-gold"
-    >
-      ▶ Ver vídeo de la propiedad ↗
+    <a href={url} target="_blank" rel="noopener noreferrer" className="btn btn--secundario">
+      Ver el vídeo
     </a>
   );
 }

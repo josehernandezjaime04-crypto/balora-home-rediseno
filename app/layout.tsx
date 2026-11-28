@@ -3,10 +3,6 @@ import { Bricolage_Grotesque, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/site";
 
-// La web lee propiedades, ajustes y reseñas de la base de datos y la CSP lleva
-// un nonce por petición: nada de congelar páginas en el build.
-export const dynamic = "force-dynamic";
-
 // next/font descarga las fuentes al compilar y las sirve desde la propia web
 // (la CSP solo admite fuentes propias).
 const bricolage = Bricolage_Grotesque({
@@ -22,6 +18,8 @@ const serif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
+  // Vista previa: que los buscadores no la indexen.
+  robots: { index: false, follow: false },
   ...(SITE_URL ? { metadataBase: new URL(SITE_URL) } : {}),
   title: "Balora Home | Inmobiliaria Boutique en Sant Cugat del Vallès",
   description:

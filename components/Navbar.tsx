@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Logo from "@/components/Logo";
+import { withBasePath } from "@/lib/base-path";
 import BotonWhatsApp from "@/components/BotonWhatsApp";
 import { CONTACTO_WHATSAPP_MESSAGE } from "@/lib/whatsapp";
 
@@ -44,7 +45,7 @@ export default function Navbar() {
           >
             {enlaces.map((e) => (
               <li key={e.href}>
-                <a href={e.href} onClick={() => setAbierto(false)}>
+                <a href={withBasePath(e.href)} onClick={() => setAbierto(false)}>
                   {e.label}
                 </a>
               </li>

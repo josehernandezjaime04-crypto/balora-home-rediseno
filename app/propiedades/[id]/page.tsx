@@ -13,9 +13,12 @@ import { getPublicProperty, getPublishedProperties } from "@/lib/properties";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { propertyWhatsAppMessage } from "@/lib/whatsapp";
 
-// Property data can change any time from the admin app's API — never serve
-// a stale cached snapshot of a listing (price, availability, photos).
-export const dynamic = "force-dynamic";
+// Vista previa estática: las fichas se generan al compilar.
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return getPublishedProperties().map((p) => ({ id: p.id }));
+}
 
 async function loadProperty(id: string) {
   return getPublicProperty(id);

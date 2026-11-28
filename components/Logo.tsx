@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { withBasePath } from "@/lib/base-path";
 
 const ASPECT_RATIO = 3204 / 566;
 
@@ -26,7 +27,7 @@ export default function Logo({
 
   return (
     <Image
-      src={src}
+      src={withBasePath(src)}
       alt="Balora Home"
       width={Math.round(100 * ASPECT_RATIO)}
       height={100}

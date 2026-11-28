@@ -1,4 +1,5 @@
 import Logo from "@/components/Logo";
+import { withBasePath } from "@/lib/base-path";
 import { EMAIL_CONTACTO } from "@/lib/contacto";
 
 const enlaces = [
@@ -38,7 +39,7 @@ export default function Footer() {
             <ul>
               {enlaces.map((e) => (
                 <li key={e.href}>
-                  <a href={e.href}>{e.label}</a>
+                  <a href={withBasePath(e.href)}>{e.label}</a>
                 </li>
               ))}
               <li>

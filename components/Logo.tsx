@@ -2,19 +2,22 @@ import Image from "next/image";
 
 const ASPECT_RATIO = 3204 / 566;
 
-/** The client's real logo asset (public/logo/), trimmed and recolored — not
- * a recreated web-font wordmark. "dark" is the original ink-on-transparent
- * version for light backgrounds; "light" is a cream/gold recolor (same
- * shapes) for dark backgrounds.
- *
- * Size it with a height utility in `className` (e.g. "h-7 sm:h-9") — width
- * follows automatically from the logo's real aspect ratio. */
+/**
+ * Logo real del cliente (public/logo/), sin recrearlo con ninguna fuente.
+ * "dark" es la versión original para fondos claros; "light" (crema y dorado)
+ * es para fondos oscuros. El tamaño se fija por CSS con `className`: el ancho
+ * sale de la proporción real del archivo.
+ */
 export default function Logo({
   variant = "dark",
-  className = "h-7",
+  className = "logo",
+  sizes = "160px",
+  preload = false,
 }: {
   variant?: "dark" | "light";
   className?: string;
+  sizes?: string;
+  preload?: boolean;
 }) {
   const src =
     variant === "light"
@@ -27,8 +30,9 @@ export default function Logo({
       alt="Balora Home"
       width={Math.round(100 * ASPECT_RATIO)}
       height={100}
-      priority
-      className={`w-auto ${className}`}
+      sizes={sizes}
+      preload={preload}
+      className={className}
     />
   );
 }

@@ -1,131 +1,125 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { motion } from "motion/react";
+import { useState } from "react";
 import type { PublicProperty } from "@/lib/properties";
 import PropertyCard from "@/components/PropertyCard";
 
-const ALL = "__all__";
+const TODOS = "";
 
-const selectClass =
-  "w-full appearance-none rounded-full border border-brand-tan/40 bg-white/70 py-2.5 pl-4 pr-9 text-xs uppercase tracking-wider text-brand-brown outline-none transition focus:border-brand-gold sm:w-auto";
+type Inmueble = PublicProperty & { type: string };
+
+/**
+ * Reparto de anchos sobre 12 columnas: filas de 8 y 4, 4 y 8, 6 y 6. Si el
+ * último queda solo en su fila, ocupa la fila entera.
+ */
+function columnas(total: number): number[] {
+  const patron = [8, 4, 4, 8, 6, 6];
+  const reparto = Array.from({ length: total }, (_, i) => patron[i % patron.length]);
+  if (total % 2 === 1) reparto[total - 1] = 12;
+  return reparto;
+}
 
 export default function PropiedadesGrid({
   properties,
+  muestras,
 }: {
-  properties: (PublicProperty & { type: string })[];
+  properties: Inmueble[];
+  muestras: Record<string, string>;
 }) {
-  const [zona, setZona] = useState(ALL);
-  const [tipo, setTipo] = useState(ALL);
+  const [zona, setZona] = useState(TODOS);
+  const [tipo, setTipo] = useState(TODOS);
 
-  const zonas = useMemo(
-    () => Array.from(new Set(properties.map((p) => p.location))).sort(),
-    [properties]
+  const zonas = Array.from(new Set(properties.map((p) => p.location))).sort((a, b) =>
+    a.localeCompare(b, "es")
   );
-  const tipos = useMemo(
-    () => Array.from(new Set(properties.map((p) => p.type))).sort(),
-    [properties]
+  const tipos = Array.from(new Set(properties.map((p) => p.type))).sort((a, b) =>
+    a.localeCompare(b, "es")
   );
 
-  const filtered = properties.filter(
-    (p) => (zona === ALL || p.location === zona) && (tipo === ALL || p.type === tipo)
+  const visibles = properties.filter(
+    (p) => (zona === TODOS || p.location === zona) && (tipo === TODOS || p.type === tipo)
   );
+  const filtrando = zona !== TODOS || tipo !== TODOS;
+  const anchos = columnas(visibles.length);
 
-  const hasActiveFilters = zona !== ALL || tipo !== ALL;
+  const limpiar = () => {
+    setZona(TODOS);
+    setTipo(TODOS);
+  };
 
   return (
-    <div>
-      <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <FilterSelect
-            label="Zona"
-            allLabel="Todas las zonas"
-            value={zona}
-            onChange={setZona}
-            options={zonas}
-          />
-          <FilterSelect
-            label="Tipo"
-            allLabel="Todos los tipos"
-            value={tipo}
-            onChange={setTipo}
-            options={tipos}
-          />
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={() => {
-                setZona(ALL);
-                setTipo(ALL);
-              }}
-              className="text-left text-xs uppercase tracking-wider text-brand-tan underline-offset-2 transition hover:text-brand-gold hover:underline"
-            >
-              Limpiar filtros
-            </button>
-          )}
-        </div>
-        <p className="text-xs uppercase tracking-wider text-brand-tan">
-          {filtered.length} {filtered.length === 1 ? "propiedad" : "propiedades"}
+    <>
+      <div className="filtros">
+        <Filtro
+          id="filtro-zona"
+          nombre="Zona"
+          todos="Todas las zonas"
+          valor={zona}
+          cambiar={setZona}
+          opciones={zonas}
+        />
+        <Filtro
+          id="filtro-tipo"
+          nombre="Tipo"
+          todos="Todos los tipos"
+          valor={tipo}
+          cambiar={setTipo}
+          opciones={tipos}
+        />
+        {filtrando && (
+          <button type="button" className="btn btn--secundario" onClick={limpiar}>
+            Quitar filtros
+          </button>
+        )}
+        <p className="filtros__cuenta" role="status">
+          {visibles.length} {visibles.length === 1 ? "inmueble" : "inmuebles"}
         </p>
       </div>
 
-      {filtered.length === 0 ? (
-        <p className="mt-14 rounded-sm border border-dashed border-brand-tan/40 p-10 text-center text-brand-brown/60">
-          No hay propiedades que coincidan con estos filtros.
-        </p>
+      {visibles.length === 0 ? (
+        <p className="vacio">Ningún inmueble coincide con estos filtros.</p>
       ) : (
-        <motion.div
-          layout
-          className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {filtered.map((p) => (
-            <motion.div
+        <div className="cartera">
+          {visibles.map((p, i) => (
+            <PropertyCard
               key={p.id}
-              layout
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.3 }}
-            >
-              <PropertyCard property={p} />
-            </motion.div>
+              property={p}
+              muestra={muestras[p.id]}
+              columnas={anchos[i]}
+            />
           ))}
-        </motion.div>
+        </div>
       )}
-    </div>
+    </>
   );
 }
 
-function FilterSelect({
-  label,
-  allLabel,
-  value,
-  onChange,
-  options,
+function Filtro({
+  id,
+  nombre,
+  todos,
+  valor,
+  cambiar,
+  opciones,
 }: {
-  label: string;
-  allLabel: string;
-  value: string;
-  onChange: (v: string) => void;
-  options: string[];
+  id: string;
+  nombre: string;
+  todos: string;
+  valor: string;
+  cambiar: (v: string) => void;
+  opciones: string[];
 }) {
   return (
-    <div className="relative">
-      <select
-        aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={selectClass}
-      >
-        <option value={ALL}>{allLabel}</option>
-        {options.map((o) => (
+    <div className="filtro">
+      <label htmlFor={id}>{nombre}</label>
+      <select id={id} name={id} value={valor} onChange={(e) => cambiar(e.target.value)}>
+        <option value={TODOS}>{todos}</option>
+        {opciones.map((o) => (
           <option key={o} value={o}>
             {o}
           </option>
         ))}
       </select>
-      <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-brand-tan">
-        ▾
-      </span>
     </div>
   );
 }

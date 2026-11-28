@@ -1,14 +1,13 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import Manifesto from "@/components/Manifesto";
-import Concepto from "@/components/Concepto";
-import Metodo from "@/components/Metodo";
-import Servicios from "@/components/Servicios";
 import Propiedades from "@/components/Propiedades";
+import Manifesto from "@/components/Manifesto";
+import Metodo from "@/components/Metodo";
+import Concepto from "@/components/Concepto";
+import Servicios from "@/components/Servicios";
 import Resenas from "@/components/Resenas";
 import Contacto from "@/components/Contacto";
 import Footer from "@/components/Footer";
-import ScrollToTop from "@/components/ScrollToTop";
 import { EMAIL_CONTACTO } from "@/lib/contacto";
 import { SITE_URL } from "@/lib/site";
 
@@ -44,16 +43,17 @@ export default function Home() {
         }}
       />
       <Navbar />
-      <Hero />
-      <Manifesto />
-      <Concepto />
-      <Metodo />
-      <Servicios />
-      <Propiedades />
-      <Resenas />
-      <Contacto />
+      <main id="contenido">
+        <Hero />
+        <Propiedades />
+        <Manifesto />
+        <Metodo />
+        <Concepto />
+        <Servicios />
+        <Resenas />
+        <Contacto />
+      </main>
       <Footer />
-      <ScrollToTop />
     </>
   );
 }
